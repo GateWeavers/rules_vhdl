@@ -1,0 +1,68 @@
+[*]
+[*] GTKWave Analyzer v3.4.0 (w)1999-2022 BSI
+[*] Thu Nov 26 20:34:08 2026
+[*]
+[dumpfile] "/home/cguerard/.cache/bazel/_bazel_cguerard/4238598fe91c5c3566b62f8af4bb8a3f/execroot/_main/bazel-out/k8-fastbuild-ST-f69e72e12902/bin/examples/uart/tb_uart_with_bazel.gui.runfiles/_main/vunit_out/test_output/tb_uart_with_bazel_ctx_lib.tb_uart_tx.test_send_many_bytes_d3ff6e1566b9a624c51c39bf862d188c76575132/ghdl/wave.ghw"
+[dumpfile_mtime] "Thu Nov 26 20:31:09 2026"
+[dumpfile_size] 485536
+[savefile] "/home/cguerard/Documents/projects/rules_vhdl/examples/uart/src/test/gtkwave2.gtkw"
+[timestart] 0
+[size] 1854 1001
+[pos] -101 -101
+*-36.600388 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] top.
+[treeopen] top.tb_uart_tx.
+[sst_width] 297
+[signals_width] 118
+[sst_expanded] 1
+[sst_vpaned_height] 298
+@28
+top.tb_uart_tx.axi_stream_master_bfm.aclk
+top.tb_uart_tx.axi_stream_master_bfm.areset_n
+@22
+[color] 2
+#{top.tb_uart_tx.axi_stream_master_bfm.tdata[7:0]} top.tb_uart_tx.axi_stream_master_bfm.tdata[7] top.tb_uart_tx.axi_stream_master_bfm.tdata[6] top.tb_uart_tx.axi_stream_master_bfm.tdata[5] top.tb_uart_tx.axi_stream_master_bfm.tdata[4] top.tb_uart_tx.axi_stream_master_bfm.tdata[3] top.tb_uart_tx.axi_stream_master_bfm.tdata[2] top.tb_uart_tx.axi_stream_master_bfm.tdata[1] top.tb_uart_tx.axi_stream_master_bfm.tdata[0]
+@28
+[color] 3
+top.tb_uart_tx.axi_stream_master_bfm.tvalid
+@29
+[color] 7
+top.tb_uart_tx.axi_stream_master_bfm.tready
+@28
+top.tb_uart_tx.axi_stream_master_bfm.tlast
+top.tb_uart_tx.axi_stream_master_bfm.tkeep[0]
+top.tb_uart_tx.axi_stream_master_bfm.tstrb[0]
+top.tb_uart_tx.clk
+@22
+#{top.tb_uart_tx.dut.tdata[7:0]} top.tb_uart_tx.dut.tdata[7] top.tb_uart_tx.dut.tdata[6] top.tb_uart_tx.dut.tdata[5] top.tb_uart_tx.dut.tdata[4] top.tb_uart_tx.dut.tdata[3] top.tb_uart_tx.dut.tdata[2] top.tb_uart_tx.dut.tdata[1] top.tb_uart_tx.dut.tdata[0]
+@28
+top.tb_uart_tx.dut.tready
+top.tb_uart_tx.dut.tready_int
+top.tb_uart_tx.dut.tvalid
+top.tb_uart_tx.dut.tx
+@22
+#{top.tb_uart_tx.tdata[7:0]} top.tb_uart_tx.tdata[7] top.tb_uart_tx.tdata[6] top.tb_uart_tx.tdata[5] top.tb_uart_tx.tdata[4] top.tb_uart_tx.tdata[3] top.tb_uart_tx.tdata[2] top.tb_uart_tx.tdata[1] top.tb_uart_tx.tdata[0]
+@28
+top.tb_uart_tx.tready
+top.tb_uart_tx.tvalid
+top.tb_uart_tx.tx
+@420
+top.tb_uart_tx.uart_slave_bfm.baud_rate
+@28
+top.tb_uart_tx.uart_slave_bfm.local_event
+top.tb_uart_tx.uart_slave_bfm.rx
+@c00200
+-dut
+@28
+top.tb_uart_tx.dut.clk
+@22
+#{top.tb_uart_tx.dut.tdata[7:0]} top.tb_uart_tx.dut.tdata[7] top.tb_uart_tx.dut.tdata[6] top.tb_uart_tx.dut.tdata[5] top.tb_uart_tx.dut.tdata[4] top.tb_uart_tx.dut.tdata[3] top.tb_uart_tx.dut.tdata[2] top.tb_uart_tx.dut.tdata[1] top.tb_uart_tx.dut.tdata[0]
+@28
+top.tb_uart_tx.dut.tready
+top.tb_uart_tx.dut.tready_int
+top.tb_uart_tx.dut.tvalid
+top.tb_uart_tx.dut.tx
+@1401200
+-dut
+[pattern_trace] 1
+[pattern_trace] 0

@@ -16,7 +16,7 @@ This module provides rules for generating VUnit configuration and running
 VUnit simulations hermetically within Bazel.
 """
 
-load("@aspect_rules_py//py:defs.bzl", "py_test")
+load("@aspect_rules_py//py:defs.bzl", "py_test", "py_binary_rule")
 load("@gateweavers_rules_vhdl//vhdl:providers.bzl", "VhdlLibraryInfo")
 load("@gateweavers_rules_vhdl//vhdl:vhdl.bzl", "extract_sources", "group_segments")
 load("@gateweavers_rules_vhdl//simulator:transition.bzl", "vhdl_sim_config_transition")
@@ -167,7 +167,7 @@ vunit_context = rule(
     doc = "Gathers VHDL sources and generates a VUnit JSON configuration file.",
 )
 
-def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default", tool_backend="default", simulator=None, vhdl_version="2008", deps=[], main=None, enable_coverage=True, **kwargs):
+def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default", tool_backend="default", simulator=None, vhdl_version="2008", deps=[], data = [], main=None, enable_coverage=True, **kwargs):
     """
     Macro to run a VUnit simulation.
 
@@ -225,9 +225,20 @@ def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default
         name = name,
         srcs = [main_script],
         main = main_script,
-        data = [":" + context_name],
+        data = [":" + context_name] + data,
         deps = deps + ["@pypi//vunit_hdl", "@gateweavers_rules_vhdl//sim:vunit_bazel_helper"],
-        args = ["--xunit-xml", "$$XML_OUTPUT_FILE"],
+        args = ["--xunit-xml", "$$XML_OUTPUT_FILE","-p=4"],
         env = test_env,
         **kwargs
+    )
+
+    py_binary_rule(
+        name = name + ".gui",
+        srcs = [main_script],
+        main = main_script,
+        data = [":" + context_name] + data,
+        deps = deps + ["@pypi//vunit_hdl", "@gateweavers_rules_vhdl//sim:vunit_bazel_helper"],
+        args = ["--gui --viewer=surfer"],
+        env = test_env,
+        tags = kwargs.get("tags", []) + ["manual"],
     )

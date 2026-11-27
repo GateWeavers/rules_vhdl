@@ -38,5 +38,6 @@ vunit_sim(
         "src/test/tb_uart_tx.vhd",
     ],
     dut = ":uart_lib",
+    data = ["src/test/gtkwave2.gtkw"],
     main = "run_with_bazel.py",
 )
