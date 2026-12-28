@@ -81,7 +81,7 @@ vunit_sim(
     name = "tb_vunit_easy",
     srcs = ["vhdl/tb.vhd"],
     dut = ":lib",
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
 )
 
 vunit_sim(
@@ -94,7 +94,7 @@ vhdl_test(
     name = "tb_ghdl_easy",
     srcs = ["vhdl/tb.vhd"],
     dut = ":lib",
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
     testbench_entity = "tb",
 )
 
@@ -103,7 +103,7 @@ vunit_sim(
     srcs = ["vhdl/tb.vhd"],
     dut = ":lib",
     main = "custom_runner.py",
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
 )
 
 vunit_sim(
@@ -111,7 +111,7 @@ vunit_sim(
     srcs = ["vhdl/tb_vunit_min.vhd"],
     dut = ":lib",
     main = "custom_runner.py",
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
 )
 
 vunit_sim(

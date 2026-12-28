@@ -31,7 +31,7 @@ vhdl_translate(
     src = ":record_io_lib",
     entity_name = "record_io_test",
     preserve_ports = False,
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
 )
 
 vhdl_library(
@@ -46,7 +46,7 @@ vhdl_translate(
     src = ":interfaces_2019_lib",
     entity_name = "test_view",
     preserve_ports = False,
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
 )
 
 vhdl_library(
@@ -109,5 +109,5 @@ vhdl_translate_and_verify(
     testbench_srcs = ["vhdl/tb_record_io.vhd"],
     testbench_entity = "tb_record_io",
     test_type = "vhdl",
-    simulator = "@vhdl_toolchains//:ghdl_7_0_mcode",
+    simulator = "@vhdl_toolchains//:ghdl_6_1_mcode",
 )
