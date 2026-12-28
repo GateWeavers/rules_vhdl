@@ -33,6 +33,7 @@ _DEFAULT_TOOLS = [
         backend = "mcode",
         sha256 = "ffc3a7d799e173a6432cc1a900029a8d480c087f85afd0d075e1886cea9224dd",
         url = "https://github.com/GateWeavers/ghdl_builder/releases/download/v6.1-4422d603f1de/ghdl-mcode-linux-x86_64-static-4422d603f1de.tar.gz",
+        strip_prefix = "",
         os = "linux",
         arch = "x86_64",
         is_default = False,
