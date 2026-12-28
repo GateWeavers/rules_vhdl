@@ -1,6 +1,5 @@
 from sim.vunit_bazel_helper import get_vunit_from_bazel, add_lib_from_bazel
 import sys
-
 # Try to import crc to prove dependency is there
 try:
     from crc import Calculator, Configuration

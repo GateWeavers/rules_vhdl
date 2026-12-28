@@ -25,9 +25,8 @@ vhdl_toolchains.ghdl(
 vhdl_toolchains.ghdl(
     name = "ghdl_7_0_mcode",
     backend = "mcode",
-    sha256 = "af882c11eda2cdb8d2f8249a5d4eaea3d6646d06251e2eea54f082ec25969d9b",
-    strip_prefix = "ghdl-mcode-7.0.0-dev-ubuntu24.04-x86_64",
-    url = "https://github.com/GateWeavers/ghdl_builder/releases/download/v6.1-nightly.39bd39022684/ghdl-mcode-7.0.0-dev-ubuntu24.04-x86_64.tar.gz",
+    sha256 = "ffc3a7d799e173a6432cc1a900029a8d480c087f85afd0d075e1886cea9224dd",
+    url = "https://github.com/GateWeavers/ghdl_builder/releases/download/v6.1-4422d603f1de/ghdl-mcode-linux-x86_64-static-4422d603f1de.tar.gz",
     version = "7.0.0.dev",
 )
 vhdl_toolchains.ghdl(

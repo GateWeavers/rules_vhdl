@@ -115,6 +115,9 @@ Runs a VUnit-based simulation. Automatically handles runner generation and confi
 | `deps` | `label_list` | `[]` | Extra Python dependencies. `@pypi//vunit_hdl` is included implicitly. |
 | `simulator` | `label` | `None` | Explicit simulator selection. |
 | `enable_coverage` | `bool` | `True` | Whether code coverage collection is enabled when running `bazel coverage`. |
+| `dump` | `bool` | `False` | Whether to generate waveform dump files during simulation (can also be enabled at runtime via `--test_env=VUNIT_DUMP=1`). |
+| `dump_fmt` | `string` | `None` | Waveform dump format (`"ghw"`, `"fst"`, or `"vcd"`). Implicitly enables dump generation. Defaults to `"ghw"` for GHDL and `"fst"` for NVC. |
+| `dump_on_failure_only` | `bool` | `True` | When `True`, only dump files from failed test cases are copied to Bazel's `TEST_UNDECLARED_OUTPUTS_DIR` (`bazel-testlogs/.../test.outputs/`). |
 
 ### `cocotb_sim` (Macro)
 Runs a simulation using the [Cocotb](https://www.cocotb.org/) framework (version 2.0+).

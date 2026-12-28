@@ -20,6 +20,114 @@ from vunit import VUnit
 def is_coverage_enabled():
     return os.environ.get("COVERAGE") == "1" and os.environ.get("VUNIT_COVERAGE_DISABLED") != "1"
 
+def _has_cli_viewer_fmt(args):
+    for a in args:
+        if a in ("--viewer-fmt", "--gtkwave-fmt") or a.startswith(("--viewer-fmt=", "--gtkwave-fmt=")):
+            return True
+    return False
+
+def _extract_cli_viewer_fmt(args):
+    for i, a in enumerate(args):
+        if a.startswith(("--viewer-fmt=", "--gtkwave-fmt=")):
+            return a.split("=", 1)[1].strip().lower()
+        if a in ("--viewer-fmt", "--gtkwave-fmt") and i + 1 < len(args):
+            return args[i + 1].strip().lower()
+    return None
+
+def is_dump_enabled(args):
+    """Return True if waveform dump generation is enabled via CLI or environment."""
+    if _has_cli_viewer_fmt(args):
+        return True
+    env_dump = os.environ.get("VUNIT_DUMP", "").strip().lower()
+    if env_dump in ("0", "false", "no"):
+        return False
+    if env_dump in ("1", "true", "yes"):
+        return True
+    return bool(os.environ.get("VUNIT_DUMP_FMT", "").strip())
+
+def get_dump_format(sim_type, args):
+    """Resolve the waveform dump format for the given simulator and arguments."""
+    default_fmt = "ghw" if sim_type == "ghdl" else "fst"
+    fmt = _extract_cli_viewer_fmt(args) or os.environ.get("VUNIT_DUMP_FMT", "").strip().lower()
+    if not fmt:
+        return default_fmt
+    if fmt not in ("ghw", "fst", "vcd"):
+        print(f"WARNING: Unsupported dump format '{fmt}', defaulting to '{default_fmt}'.")
+        return default_fmt
+    if sim_type == "nvc" and fmt == "ghw":
+        print("WARNING: NVC does not support 'ghw' dump format, defaulting to 'fst'.")
+        return "fst"
+    return fmt
+
+def _configure_nvc_dump(vu, dump_fmt):
+    """Configure NVC simulation flags on each test to emit a per-test waveform dump."""
+    nvc_waves_dir = os.path.join(os.path.abspath(vu._output_path), "nvc_waves")
+    os.makedirs(nvc_waves_dir, exist_ok=True)
+    wave_files = {}
+    for tb in vu.get_test_benches():
+        for test in tb.get_tests():
+            safe_name = test.name.replace("/", "_").replace(":", "_").replace(" ", "_")
+            wave_path = os.path.join(nvc_waves_dir, f"{safe_name}.{dump_fmt}")
+            test.set_sim_option(
+                "nvc.sim_flags",
+                [f"--wave={wave_path}", f"--format={dump_fmt}"],
+                overwrite=False,
+            )
+            wave_files[test.name] = wave_path
+    return wave_files
+
+def _find_dump_file(test_name, test_path, sim_name, dump_fmt, nvc_wave_files):
+    """Locate the generated waveform dump file for a test case."""
+    if sim_name == "ghdl":
+        ghdl_dir = os.path.join(str(test_path), "ghdl")
+        preferred = os.path.join(ghdl_dir, f"wave.{dump_fmt}")
+        if os.path.isfile(preferred):
+            return preferred
+        for ext in ("ghw", "fst", "vcd"):
+            candidate = os.path.join(ghdl_dir, f"wave.{ext}")
+            if os.path.isfile(candidate):
+                return candidate
+        return None
+
+    if sim_name == "nvc":
+        if test_name in nvc_wave_files and os.path.isfile(nvc_wave_files[test_name]):
+            return nvc_wave_files[test_name]
+        parts = test_name.split(".")
+        if len(parts) >= 3:
+            base_name = f"{parts[0]}.{parts[1]}.{parts[-1]}"
+            if base_name in nvc_wave_files and os.path.isfile(nvc_wave_files[base_name]):
+                return nvc_wave_files[base_name]
+        nvc_dir = os.path.join(str(test_path), "nvc")
+        if os.path.isdir(nvc_dir):
+            for entry in os.listdir(nvc_dir):
+                if entry.endswith((".fst", ".vcd")):
+                    return os.path.join(nvc_dir, entry)
+    return None
+
+def collect_dump_files(vu, results, dump_fmt, nvc_wave_files):
+    """Copy waveform dump files to Bazel's TEST_UNDECLARED_OUTPUTS_DIR."""
+    undeclared_dir = os.environ.get("TEST_UNDECLARED_OUTPUTS_DIR")
+    if not undeclared_dir:
+        print("TEST_UNDECLARED_OUTPUTS_DIR not set, skipping dump file collection.")
+        return
+
+    on_failure_only = os.environ.get("VUNIT_DUMP_ON_FAILURE_ONLY", "1").strip().lower() not in ("0", "false", "no")
+    sim_name = vu.get_simulator_name() if hasattr(vu, "get_simulator_name") else ""
+    report = results.get_report()
+
+    for test_name, test_result in report.tests.items():
+        if on_failure_only and test_result.status != "failed":
+            continue
+        src_path = _find_dump_file(test_name, test_result.path, sim_name, dump_fmt, nvc_wave_files)
+        if not src_path:
+            continue
+        os.makedirs(undeclared_dir, exist_ok=True)
+        safe_name = test_name.replace("/", "_").replace(":", "_").replace(" ", "_")
+        ext = os.path.splitext(src_path)[1]
+        dest_path = os.path.join(undeclared_dir, f"{safe_name}{ext}")
+        shutil.copy2(src_path, dest_path)
+        print(f"Saved dump file for {test_name} ({test_result.status}) to {dest_path}")
+
 def make_path_relative_to_workspace(filename):
     abs_filename = os.path.abspath(filename)
     parts = abs_filename.split(os.sep)
@@ -198,13 +306,20 @@ def get_vunit_from_bazel():
     if "XML_OUTPUT_FILE" in os.environ and "--xunit-xml" not in args:
         args.extend(["--xunit-xml", os.environ["XML_OUTPUT_FILE"]])
 
+    dump_enabled = is_dump_enabled(args)
+    is_gui = ("--gui" in args or "-g" in args)
+    dump_fmt = get_dump_format(sim_type, args) if dump_enabled else None
+
+    if dump_enabled and sim_type == "ghdl" and not _has_cli_viewer_fmt(args):
+        args.extend(["--viewer-fmt", dump_fmt])
+
     vu = VUnit.from_argv(args)
 
-    # Intercept vu.main to process coverage after tests run
+    # Intercept vu.main to process coverage and dump files after tests run
     original_main = vu.main
     def wrapped_main(*args, **kwargs):
+        sim_name = vu.get_simulator_name() if hasattr(vu, "get_simulator_name") else ""
         if is_coverage_enabled():
-            sim_name = vu.get_simulator_name()
             if sim_name == "nvc":
                 # Do NOT set VUnit's enable_coverage to True for NVC to prevent VUnit from passing
                 # the unsupported '--cover-file' argument to older NVC versions (like 1.12.1).
@@ -213,26 +328,36 @@ def get_vunit_from_bazel():
             elif sim_name == "ghdl":
                 print("WARNING: Code coverage is not supported for GHDL (both mcode and LLVM backends) in this ruleset. Please use NVC for code coverage.")
 
+        nvc_wave_files = {}
+        if dump_enabled and not is_gui and sim_name == "nvc":
+            nvc_wave_files = _configure_nvc_dump(vu, dump_fmt)
+
         user_post_run = kwargs.get("post_run", None)
-        
-        def coverage_post_run(results):
+
+        def bazel_post_run(results):
             if user_post_run:
                 try:
                     user_post_run(results)
                 except Exception as e:
                     print(f"Error in user post_run: {e}")
-            
-            if is_coverage_enabled() and vu.get_simulator_name() == "nvc":
+
+            if is_coverage_enabled() and sim_name == "nvc":
                 try:
                     collect_nvc_coverage(vu, results)
                 except Exception as e:
                     print(f"Error collecting coverage: {e}")
-                    
-        if is_coverage_enabled() and vu.get_simulator_name() == "nvc":
-            kwargs["post_run"] = coverage_post_run
-            
+
+            if dump_enabled and not is_gui:
+                try:
+                    collect_dump_files(vu, results, dump_fmt, nvc_wave_files)
+                except Exception as e:
+                    print(f"Error collecting dump files: {e}")
+
+        if user_post_run is not None or (is_coverage_enabled() and sim_name == "nvc") or (dump_enabled and not is_gui):
+            kwargs["post_run"] = bazel_post_run
+
         return original_main(*args, **kwargs)
-        
+
     vu.main = wrapped_main
             
     return vu

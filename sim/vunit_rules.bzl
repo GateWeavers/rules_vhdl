@@ -167,7 +167,7 @@ vunit_context = rule(
     doc = "Gathers VHDL sources and generates a VUnit JSON configuration file.",
 )
 
-def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default", tool_backend="default", simulator=None, vhdl_version="2008", deps=[], data = [], main=None, enable_coverage=True, **kwargs):
+def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default", tool_backend="default", simulator=None, vhdl_version="2008", deps=[], data = [], main=None, enable_coverage=True, dump=False, dump_fmt=None, dump_on_failure_only=True, **kwargs):
     """
     Macro to run a VUnit simulation.
 
@@ -185,6 +185,9 @@ def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default
         deps: Extra Python dependencies.
         main: Optional custom runner script.
         enable_coverage: Whether code coverage collection is enabled when running bazel coverage.
+        dump: Whether to generate waveform dump files during simulation.
+        dump_fmt: Waveform dump format ('ghw', 'fst', or 'vcd'). Setting this implicitly enables dump generation.
+        dump_on_failure_only: When True, only copy dump files from failed test cases to Bazel's undeclared test outputs.
         **kwargs: Standard Bazel test attributes (tags, size, timeout).
     """
     context_name = name + "_ctx"
@@ -213,11 +216,18 @@ def vunit_sim(name, dut, srcs = [], tool_simulator="ghdl", tool_version="default
     else:
         main_script = main
 
+    dump_enabled = dump or (dump_fmt != None)
     test_env = {
         "VUNIT_BAZEL_CONFIG": "$(rootpath :" + context_name + ")",
         # "VUNIT_SIMULATOR": simulator if simulator else tool_simulator,
         "VUNIT_COVERAGE_DISABLED": "0" if enable_coverage else "1",
     }
+    if dump_enabled:
+        test_env["VUNIT_DUMP"] = "1"
+    if dump_fmt != None:
+        test_env["VUNIT_DUMP_FMT"] = dump_fmt
+    if not dump_on_failure_only:
+        test_env["VUNIT_DUMP_ON_FAILURE_ONLY"] = "0"
     user_env = kwargs.pop("env", {})
     test_env.update(user_env)
 

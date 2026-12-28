@@ -13,7 +13,7 @@
 #    limitations under the License.
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "analysistest")
-load("//sim:vunit_rules.bzl", "vunit_context")
+load("//sim:vunit_rules.bzl", "vunit_context", "vunit_sim")
 load("//vhdl:vhdl.bzl", "vhdl_library")
 
 def _vunit_context_analysis_test_impl(ctx):
@@ -45,6 +45,20 @@ def _vunit_context_analysis_test_impl(ctx):
 
 vunit_context_analysis_test = analysistest.make(_vunit_context_analysis_test_impl)
 
+def _vunit_sim_dump_env_test_impl(ctx):
+    env = analysistest.begin(ctx)
+    target = analysistest.target_under_test(env)
+
+    asserts.true(env, RunEnvironmentInfo in target, "RunEnvironmentInfo missing from vunit_sim target")
+    fixed_env = target[RunEnvironmentInfo].environment
+    asserts.equals(env, "1", fixed_env.get("VUNIT_DUMP"), "VUNIT_DUMP should be '1'")
+    asserts.equals(env, "fst", fixed_env.get("VUNIT_DUMP_FMT"), "VUNIT_DUMP_FMT should be 'fst'")
+    asserts.equals(env, "0", fixed_env.get("VUNIT_DUMP_ON_FAILURE_ONLY"), "VUNIT_DUMP_ON_FAILURE_ONLY should be '0'")
+
+    return analysistest.end(env)
+
+vunit_sim_dump_env_test = analysistest.make(_vunit_sim_dump_env_test_impl)
+
 def vunit_test_suite(name):
     vhdl_library(
         name = "test_vunit_lib",
@@ -67,9 +81,27 @@ def vunit_test_suite(name):
         target_under_test = ":test_vunit_ctx",
     )
 
+    vunit_sim(
+        name = "test_vunit_dump_sim",
+        dut = ":test_vunit_lib",
+        srcs = ["main.vhd"],
+        tool_simulator = "ghdl",
+        tool_version = "mock",
+        dump = True,
+        dump_fmt = "fst",
+        dump_on_failure_only = False,
+        tags = ["manual"],
+    )
+
+    vunit_sim_dump_env_test(
+        name = "vunit_sim_dump_env_test",
+        target_under_test = ":test_vunit_dump_sim",
+    )
+
     native.test_suite(
         name = name,
         tests = [
             ":vunit_context_analysis_test",
+            ":vunit_sim_dump_env_test",
         ],
     )

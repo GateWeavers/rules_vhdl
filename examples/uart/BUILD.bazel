@@ -28,7 +28,7 @@ vunit_sim(
         "src/test/tb_uart_tx.vhd",
     ],
     dut = ":uart_lib",
-    main = "run.py",
+    # main = "run.py",
 )
 
 vunit_sim(
